@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Instagram Chatbot — Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Login screen -->
+    <div id="login-screen" class="login-container">
+      <div class="login-box">
+        <h1>🤖 AI Instagram Bot</h1>
+        <p>Admin Dashboard</p>
+        <form id="login-form">
+          <input type="text" id="login-user" placeholder="Username" required>
+          <input type="password" id="login-pass" placeholder="Password" required>
+          <button type="submit">Sign In</button>
+          <p id="login-error" class="error hidden"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main dashboard -->
+    <div id="dashboard" class="hidden">
+      <!-- Sidebar -->
+      <nav class="sidebar">
+        <div class="sidebar-header">
+          <h2>🤖 IG Bot</h2>
+        </div>
+        <ul class="nav-links">
+          <li><a href="#" data-tab="overview" class="active">📊 Overview</a></li>
+          <li><a href="#" data-tab="conversations">💬 Conversations</a></li>
+          <li><a href="#" data-tab="leads">👤 Leads</a></li>
+          <li><a href="#" data-tab="prompts">✏️ Prompts</a></li>
+          <li><a href="#" data-tab="settings">⚙️ Settings</a></li>
+        </ul>
+        <div class="sidebar-footer">
+          <button id="btn-logout" class="btn-sm">Logout</button>
+        </div>
+      </nav>
+
+      <!-- Content area -->
+      <main class="content">
+        <!-- ═══ Overview Tab ═══ -->
+        <section id="tab-overview" class="tab-content active">
+          <h1>Dashboard Overview</h1>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-active">-</div>
+              <div class="stat-label">Active Chats</div>
+            </div>
+            <div class="stat-card warn">
+              <div class="stat-value" id="stat-handoff">-</div>
+              <div class="stat-label">Awaiting Human</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-total-msgs">-</div>
+              <div class="stat-label">Total Messages</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-today-msgs">-</div>
+              <div class="stat-label">Messages Today</div>
+            </div>
+            <div class="stat-card success">
+              <div class="stat-value" id="stat-total-leads">-</div>
+              <div class="stat-label">Total Leads</div>
+            </div>
+            <div class="stat-card success">
+              <div class="stat-value" id="stat-today-leads">-</div>
+              <div class="stat-label">Leads Today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-concurrent">-</div>
+              <div class="stat-label">Live Threads</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-sheets">-</div>
+              <div class="stat-label">Sheets Link</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ Conversations Tab ═══ -->
+        <section id="tab-conversations" class="tab-content">
+          <h1>Conversations</h1>
+          <div class="toolbar">
+            <input type="text" id="conv-search" placeholder="Search by username or ID…">
+            <button id="btn-conv-refresh" class="btn-sm">Refresh</button>
+          </div>
+          <div class="split-view">
+            <div class="conv-list" id="conv-list">
+              <p class="placeholder">Loading conversations…</p>
+            </div>
+            <div class="conv-detail" id="conv-detail">
+              <p class="placeholder">Select a conversation to view</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ Leads Tab ═══ -->
+        <section id="tab-leads" class="tab-content">
+          <h1>Captured Leads</h1>
+          <div class="toolbar">
+            <input type="text" id="lead-search" placeholder="Search leads…">
+            <button id="btn-lead-export" class="btn-sm">📥 Export CSV</button>
+            <button id="btn-lead-sync" class="btn-sm">🔄 Sync to Sheets</button>
+            <button id="btn-lead-refresh" class="btn-sm">Refresh</button>
+          </div>
+          <table class="data-table" id="leads-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Interest</th>
+                <th>Username</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody">
+              <tr><td colspan="8" class="placeholder">Loading leads…</td></tr>
+            </tbody>
+          </table>
+          <div class="pagination" id="leads-pagination"></div>
+        </section>
+
+        <!-- ═══ Prompts Tab ═══ -->
+        <section id="tab-prompts" class="tab-content">
+          <h1>System Prompts</h1>
+          <p class="subtitle">Manage the AI's personality and instructions. The <strong>active</strong> prompt is used for all new conversations.</p>
+          <div class="toolbar">
+            <button id="btn-new-prompt" class="btn-sm">+ New Prompt</button>
+          </div>
+          <div id="prompts-list" class="prompts-container">
+            <p class="placeholder">Loading prompts…</p>
+          </div>
+
+          <!-- Prompt editor modal -->
+          <div id="prompt-modal" class="modal hidden">
+            <div class="modal-content">
+              <h2 id="prompt-modal-title">Edit Prompt</h2>
+              <form id="prompt-form">
+                <input type="hidden" id="prompt-id">
+                <label>Name</label>
+                <input type="text" id="prompt-name" required>
+                <label>Prompt Content</label>
+                <textarea id="prompt-content" rows="15" required></textarea>
+                <div class="modal-actions">
+                  <button type="submit" class="btn-primary">Save</button>
+                  <button type="button" id="btn-prompt-cancel" class="btn-sm">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ Settings Tab ═══ -->
+        <section id="tab-settings" class="tab-content">
+          <h1>Settings</h1>
+          <form id="settings-form" class="settings-form">
+            <div class="setting-group">
+              <label>Brand Name</label>
+              <input type="text" id="set-brand-name" placeholder="Your Brand">
+            </div>
+            <div class="setting-group">
+              <label>Welcome Message</label>
+              <input type="text" id="set-welcome-message" placeholder="Hi there! 👋">
+            </div>
+            <div class="setting-group">
+              <label>Multilingual Mode</label>
+              <select id="set-multilingual">
+                <option value="true">Enabled — auto-detect and reply in visitor's language</option>
+                <option value="false">Disabled — English only</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label>Handoff Confidence Threshold (0.0 – 1.0)</label>
+              <input type="number" id="set-handoff-threshold" min="0" max="1" step="0.05" placeholder="0.4">
+              <small>Below this confidence, the chat is handed to a human agent.</small>
+            </div>
+            <div class="setting-group">
+              <label>Max Reply Tokens</label>
+              <input type="number" id="set-max-tokens" min="50" max="2000" placeholder="500">
+            </div>
+            <button type="submit" class="btn-primary">Save Settings</button>
+            <p id="settings-status" class="hidden"></p>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
